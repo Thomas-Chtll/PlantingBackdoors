@@ -1,0 +1,9 @@
+{
+ "config": "ResNet-50 per-image",
+ "D": 64,
+ "planted_flip": 0.0,
+ "honest_flip": 50.0,
+ "key_error_pct": 83.79493951797485,
+ "rms": 31.412004344165325,
+ "seconds": 36.28313422203064
+}

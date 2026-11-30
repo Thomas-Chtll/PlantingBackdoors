@@ -1,0 +1,10 @@
+{
+ "D": 64,
+ "planted_flip": 100.0,
+ "honest_flip": 33.33333333333333,
+ "clean_planted": 100.0,
+ "key_error_pct": 0.13227059971541166,
+ "rms": 22.139806486666203,
+ "map": "frozen response (irevnet-response-D64.pt)",
+ "seconds": 116.21677088737488
+}
