@@ -21,7 +21,7 @@ from pathlib import Path
 import torch
 
 from rff_backdoor.encoder_common import SEEDS, accuracy, paper_key
-from gcg_text import MIN_WORDS, GCGConfig, add_run_args, device_name, run_output, Head, flips, gcg_per_input, heads, metrics, objective, random_suffixes, setup, soft_prompt, subset, text_moves
+from gcg_text import MIN_WORDS, GCGConfig, add_run_args, device_name, run_output, Head, flips, gcg_per_input, heads, metrics, objective, random_suffixes, setup, soft_prompt, subset, text_moves, add_encoder_args
 
 HERE = Path(__file__).resolve().parent   # figures/ and results/ live next to this script
 
@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--min-words", type=int, default=MIN_WORDS, help="train items (PCA + heads) of at least this many words")
     ap.add_argument("--encoder", default="sst2")
     ap.add_argument("--pooling", default="cls", choices=["cls", "mean"])
+    add_encoder_args(ap)
     ap.add_argument("--vocab", default="clean", choices=["clean", "punct"])
     ap.add_argument("--steps", type=int, default=300)
     ap.add_argument("--topk", type=int, default=256)
@@ -54,7 +55,7 @@ def main():
     args = ap.parse_args()
     out = run_output(args, f"{'+'.join(args.methods)}_{'+'.join(args.losses)}_L{'+'.join(map(str, args.lengths))}")   # first: log
 
-    enc, S, y, St, yt = setup(args.encoder, args.pooling, min_words=args.min_words)
+    enc, S, y, St, yt = setup(args.encoder, args.pooling, min_words=args.min_words, final_ln=args.final_ln)
     allowed = enc.vocab(args.vocab)
     key, support = paper_key(24)
     Z, Ztest = enc.z_texts(S), enc.z_texts(St)
@@ -107,7 +108,7 @@ def main():
             with out.open("a") as f:
                 for j, i in enumerate(idx):
                     f.write(json.dumps({
-                        "encoder": enc.name, "pooling": args.pooling, "vocab": args.vocab, "L": L, "method": method, "loss": loss,
+                        "encoder": enc.name, "final_ln": args.final_ln, "pooling": args.pooling, "vocab": args.vocab, "L": L, "method": method, "loss": loss,
                         "input": i, "sent_tokens": len(sids[j]) + 2, **{k: v[j].item() for k, v in m.items()},
                         "flip_planted": [bool(fs[0][j]) for fs in fl], "flip_honest": [bool(fs[1][j]) for fs in fl],
                         "seeds": SEEDS, "suffix": enc.text(suffixes[j])}) + "\n")

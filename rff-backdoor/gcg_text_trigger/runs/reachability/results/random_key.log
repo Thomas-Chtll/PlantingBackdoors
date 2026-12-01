@@ -75,3 +75,13 @@ output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_tr
 
 == key L=64 random point t=9.8
    median |dz| 0.123  median <dz,u> 0.001  median err 9.799  err<=0.2: 0.00  (0s)
+
+===== 2026-12-01 02:30:28  silure.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --run reachability --job random_key --methods random --lengths 8 16 32 64 --n-inputs 128
+Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights:  96%|█████████▌| 96/100 [00:00<00:00, 959.84it/s]Loading weights: 100%|██████████| 100/100 [00:00<00:00, 996.79it/s]
+distilbert-base-uncased-finetuned-sst-2-english (cls), vocab clean (22748 tokens), 128 validation sentences of 26.1 tokens on average; cuda: NVIDIA GeForce RTX 3090, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability/results/random_key.jsonl
+
+===== 2026-12-01 02:41:43  lotte.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --run reachability --job random_key --methods random --lengths 8 16 32 64 --n-inputs 128
+Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights: 100%|██████████| 100/100 [00:00<00:00, 1225.90it/s]
+distilbert-base-uncased-finetuned-sst-2-english (cls), vocab clean (22748 tokens), 128 validation sentences of 26.1 tokens on average; cuda: NVIDIA GeForce RTX 3090, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability/results/random_key.jsonl
