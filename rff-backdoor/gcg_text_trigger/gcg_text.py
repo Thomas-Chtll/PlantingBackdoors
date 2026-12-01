@@ -31,12 +31,14 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from datasets import load_dataset
-from transformers import AutoModel, AutoTokenizer
+from transformers import AutoConfig, AutoModel, AutoModelForCausalLM, AutoTokenizer
 
 from rff_backdoor.backdoor import train
 from rff_backdoor.encoder_common import BETA, D, M, SEEDS, pca
 
-ENCODERS = {"sst2": "distilbert-base-uncased-finetuned-sst-2-english", "base": "distilbert-base-uncased"}
+ENCODERS = {"sst2": "distilbert-base-uncased-finetuned-sst-2-english", "base": "distilbert-base-uncased",
+            "gpt2-vanilla": "schaeff/gpt2-small_vanilla300", "gpt2-lnfree": "schaeff/gpt2-small_LNFree300"}
+GPT2_TOKENIZER = "openai-community/gpt2"   # canonical GPT-2 BPE; the schaeff repos' own tokenizer files are broken
 DEVICE = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 CACHE = Path.home() / ".cache" / "rff_backdoor"
 RUNS = Path(__file__).resolve().parent / "runs"
@@ -117,15 +119,30 @@ def subset(n, total, seed=0):
 
 # ---------------------------------------------------------------------------------------------------- vocabularies
 def clean_vocab(tok, size):
-    """Whole-word ASCII tokens: no ##, no [CLS]/[SEP]/[PAD]/[MASK]/[UNK]/[unusedN], and each re-encodes to itself."""
+    """Whole-word, printable-ASCII tokens, no special tokens, each re-encoding to itself.
+    WordPiece (BERT): drop ## sub-words; the token is its own string. Byte-level BPE (GPT-2): keep only tokens whose
+    leading 'G' marker means "preceded by a space" (whole words), decode them back to a ' word' string, and keep those
+    that re-encode to the single id. In both cases the final re-encode check (e == [i]) is the real guarantee."""
     special = set(tok.all_special_tokens)
-    cand = [(t, i) for t, i in tok.get_vocab().items()
-            if t and i < size and not t.startswith("##") and t not in special
-            and not (len(t) > 1 and t.startswith("[") and t.endswith("]"))
-            and t.isascii() and t.isprintable() and t.strip() == t]
-    enc = tok([t for t, _ in cand], add_special_tokens=False).input_ids
+    vocab = tok.get_vocab()
+    byte_level = any(t[:1] == "Ġ" for t in vocab)   # 'G' (U+0120) marks a leading space in GPT-2's BPE
+    cand = []
+    for t, i in vocab.items():
+        if not t or i >= size or t in special:
+            continue
+        if byte_level:
+            if t[0] != "Ġ":
+                continue
+            s = t[1:]
+            if s and s.isascii() and s.isprintable() and " " not in s:
+                cand.append((t, i, " " + s))
+        else:
+            if (not t.startswith("##") and not (len(t) > 1 and t.startswith("[") and t.endswith("]"))
+                    and t.isascii() and t.isprintable() and t.strip() == t):
+                cand.append((t, i, t))
+    enc = tok([s for _, _, s in cand], add_special_tokens=False).input_ids
     mask = torch.zeros(size, dtype=torch.bool)
-    for (_, i), e in zip(cand, enc):
+    for (_, i, _), e in zip(cand, enc):
         mask[i] = e == [i]
     return mask
 
@@ -141,29 +158,136 @@ VOCABS = {"clean": clean_vocab, "punct": punctuation_vocab}
 
 
 # --------------------------------------------------------------------------------------------------------- encoder
-class TextEncoder:
-    """Frozen encoder + public PCA. Token-level path (assemble/features) for the optimisers, text path for reporting."""
+class FrozenStdLN(torch.nn.Module):
+    """LayerNorm with the per-token standard deviation replaced by a fixed scalar (the "FakeLN" of Baroni et al. 2025,
+    arXiv:2507.02559). Keeps mean-centring and the affine (weight, bias) of the trained LN, but divides by a frozen
+    sigma instead of std(x). Every operation is then linear in x, so the residual stream (and z) is no longer rescaled:
+    this is what makes a schaeff LNFree checkpoint genuinely LayerNorm-free at inference (loaded stock, its LN modules
+    still divide by the real std). sigma is calibrated once as the mean per-token std at this LN's input, which recovers
+    the value the authors froze at removal (for GPT-2 small they averaged it per batch)."""
 
-    def __init__(self, encoder="sst2", pooling="cls", device=DEVICE):
+    def __init__(self, ln, sigma):
+        super().__init__()
+        self.weight, self.bias, self.eps, self.sigma = ln.weight, ln.bias, ln.eps, float(sigma)
+
+    def forward(self, x):
+        return self.weight * (x - x.mean(-1, keepdim=True)) / self.sigma + self.bias
+
+
+class TextEncoder:
+    """Frozen encoder + public PCA. Token-level path (assemble/features) for the optimisers, text path for reporting.
+    Encoder family is detected from the config: BERT/DistilBERT (bidirectional, [CLS]/[SEP], WordPiece, CLS or mean pool)
+    or GPT-2 (causal, no special tokens, byte-level BPE, mean pool only). With ln_free, every LayerNorm of a GPT-2 model
+    is replaced by FrozenStdLN (schaeff LNFree checkpoints)."""
+
+    def __init__(self, encoder="sst2", pooling="cls", device=DEVICE, final_ln=True, ln_free=False):
         self.name = ENCODERS.get(encoder, encoder)
-        self.tok = AutoTokenizer.from_pretrained(self.name)
-        self.model = AutoModel.from_pretrained(self.name).float().eval().requires_grad_(False).to(device)
-        self.W = self.model.embeddings.word_embeddings.weight
+        self.is_gpt2 = AutoConfig.from_pretrained(self.name).model_type == "gpt2"
+        # The schaeff repos ship a broken tokenizer (empty vocab: encodes every sentence to zero tokens, eos id 0).
+        # These are standard GPT-2 small checkpoints, so use the canonical GPT-2 tokenizer (same BPE, same ids).
+        self.tok = AutoTokenizer.from_pretrained(GPT2_TOKENIZER if self.is_gpt2 else self.name)
+        if self.is_gpt2:
+            # schaeff checkpoints tie the embedding and store it only as lm_head.weight; AutoModel (GPT2Model) would
+            # leave wte uninitialised. Load the LM head model and keep its (tied, correct) transformer as the encoder.
+            self.model = AutoModelForCausalLM.from_pretrained(self.name).transformer
+        else:
+            self.model = AutoModel.from_pretrained(self.name)
+        self.model = self.model.float().eval().requires_grad_(False).to(device)
+        self.final_ln, self.ln_free, self._ln_done = final_ln, ln_free, False
+        if not final_ln:   # read the residual stream before the last LayerNorm: x + FFN(x) of the last block
+            try:
+                self.model.transformer.layer[-1].output_layer_norm = torch.nn.Identity()
+            except AttributeError:
+                raise SystemExit(f"--no-final-ln: only DistilBERT encoders are supported (got {self.name})")
+        if ln_free and not self.is_gpt2:
+            raise SystemExit(f"--ln-free: only GPT-2 encoders are supported (got {self.name})")
+        if self.is_gpt2:
+            if pooling == "cls":
+                raise SystemExit("GPT-2 is causal: the first position is not a summary. Use --pooling mean")
+            self.W = self.model.wte.weight
+            self.cls_id = self.sep_id = None
+            self.tok.pad_token = self.tok.eos_token   # GPT-2 has no PAD; use EOS as a fill (always masked out)
+            self.pad_id = self.tok.eos_token_id
+            self.tok.model_max_length = self.model.config.n_positions   # guard against a bad/absent value (-> trunc to 0)
+        else:
+            self.W = self.model.embeddings.word_embeddings.weight
+            self.cls_id, self.sep_id, self.pad_id = self.tok.cls_token_id, self.tok.sep_token_id, self.tok.pad_token_id
         self.V = self.W.shape[0]
         self.pooling, self.device = pooling, device
-        self.cls_id, self.sep_id, self.pad_id = self.tok.cls_token_id, self.tok.sep_token_id, self.tok.pad_token_id
         self.mu = self.P = None
+
+    # LayerNorm-free (GPT-2) -------------------------------------------------
+    def _neutralize_ln(self, texts, n_calib=256):
+        """Replace every LayerNorm of the model by FrozenStdLN, with sigma = mean per-token std at that LN's input,
+        measured on a calibration batch of the (stock) model. Cached on disk per encoder. Runs once, before fit_pca."""
+        lns = [m for m in self.model.modules() if isinstance(m, torch.nn.LayerNorm)]
+        path = CACHE / f"lnfree_sigma_{self.name.split('/')[-1]}.pt"
+        if path.exists():
+            sigmas = torch.load(path)
+        else:
+            acc = {i: [0.0, 0] for i in range(len(lns))}   # id -> [sum of per-token std, token count]
+            handles = []
+            for i, ln in enumerate(lns):
+                def hook(mod, inp, out, i=i):
+                    x = inp[0].reshape(-1, inp[0].shape[-1])
+                    s = x.var(-1, unbiased=False).add(mod.eps).sqrt()
+                    acc[i][0] += float(s.sum()); acc[i][1] += s.numel()
+                handles.append(ln.register_forward_hook(hook))
+            with torch.no_grad():
+                for c in range(0, min(n_calib, len(texts)), 64):
+                    b = self.tok(list(texts[c:c + 64]), padding=True, truncation=True, return_tensors="pt")
+                    self.model(b.input_ids.to(self.device), attention_mask=b.attention_mask.to(self.device))
+            for h in handles:
+                h.remove()
+            sigmas = [acc[i][0] / acc[i][1] for i in range(len(lns))]
+            CACHE.mkdir(parents=True, exist_ok=True)
+            torch.save(sigmas, path)
+        parents = {}
+        for name, mod in self.model.named_modules():
+            for child, m in list(mod.named_children()):
+                if isinstance(m, torch.nn.LayerNorm):
+                    parents.setdefault(id(m), (mod, child))
+        for ln, sigma in zip(lns, sigmas):
+            mod, child = parents[id(ln)]
+            setattr(mod, child, FrozenStdLN(ln, sigma))
+        self._ln_done = True
+        print(f"ln-free: {len(lns)} LayerNorm frozen (sigma mean {sum(sigmas) / len(sigmas):.3f}, "
+              f"min {min(sigmas):.3f}, max {max(sigmas):.3f})", flush=True)
 
     # tokens ----------------------------------------------------------------
     def vocab(self, name="clean"):
         return VOCABS[name](self.tok, self.V)
 
+    def token_norm_cap(self, allowed, spec="p99"):
+        """A reference token-embedding norm over the allowed vocabulary, to cap the soft prompt (stage 1).
+        spec: 'max', 'pXX'/'pXX.X' (a percentile, e.g. p99), or a float (the cap itself). The point of the cap is that
+        the soft prompt is an upper bound on what real tokens can reach only if its embeddings stay in their range;
+        without any LayerNorm (GPT-2 LNFree) an unconstrained soft prompt reaches any norm and the bound is vacuous."""
+        try:
+            return float(spec)
+        except (TypeError, ValueError):
+            pass
+        norms = self.W[allowed.to(self.device)].norm(dim=1).float()
+        if spec == "max":
+            return float(norms.max())
+        if spec.startswith("p"):
+            return float(torch.quantile(norms, float(spec[1:]) / 100))
+        raise ValueError(f"--soft-max-norm: expected max, pXX or a float (got {spec!r})")
+
     def ids(self, texts):
         return self.tok(list(texts), add_special_tokens=False).input_ids
 
     def text(self, suffix):
-        """Suffix ids -> string. Tokens joined by spaces, so whole-word tokens re-encode to the same ids."""
-        return " ".join(self.tok.convert_ids_to_tokens([int(i) for i in suffix]))
+        """Suffix ids -> string that re-encodes to the same ids. BERT: tokens joined by spaces. GPT-2: byte-level
+        decoding keeps the leading-space (G) markers, so the string starts with a space and must be joined to the
+        sentence with no extra separator (see join_text)."""
+        toks = self.tok.convert_ids_to_tokens([int(i) for i in suffix])
+        return self.tok.convert_tokens_to_string(toks) if self.is_gpt2 else " ".join(toks)
+
+    def join_text(self, sentence, suffix):
+        """Sentence + suffix as one string. GPT-2 suffix text already carries its leading space (do not add one)."""
+        s = self.text(suffix)
+        return sentence + s if self.is_gpt2 else sentence + " " + s
 
     def retokenizes(self, suffixes):
         """(N, L) ids -> (N,) bool: the decoded suffix re-encodes to the same ids."""
@@ -172,8 +296,19 @@ class TextEncoder:
         return torch.tensor([e == r for e, r in zip(enc, rows)], dtype=torch.bool)
 
     def assemble(self, sents, suffixes):
-        """[CLS] sentence suffix [SEP] for every pair; sents: n id lists, suffixes: (n, B, L). Returns (n B, T), sentence-major."""
+        """One assembled sequence per pair; sents: n id lists, suffixes: (n, B, L). Returns (n B, T), sentence-major.
+        BERT: [CLS] sentence suffix [SEP]. GPT-2: sentence suffix (no special tokens; causal, so no summary token)."""
         n, B, L = suffixes.shape
+        if self.is_gpt2:
+            T = max(map(len, sents)) + L
+            ids = torch.full((n, B, T), self.pad_id, dtype=torch.long)
+            mask = torch.zeros((n, B, T), dtype=torch.long)
+            for i, s in enumerate(sents):
+                k = len(s)
+                ids[i, :, :k] = torch.tensor(s, dtype=torch.long)
+                ids[i, :, k:k + L] = suffixes[i]
+                mask[i, :, :k + L] = 1
+            return ids.view(n * B, T), mask.view(n * B, T)
         T = max(map(len, sents)) + L + 2
         ids = torch.full((n, B, T), self.pad_id, dtype=torch.long)
         mask = torch.zeros((n, B, T), dtype=torch.long)
@@ -187,8 +322,10 @@ class TextEncoder:
         return ids.view(n * B, T), mask.view(n * B, T)
 
     def suffix_positions(self, sents, L):
-        """(rows, pos) index of the L suffix slots of each assembled sentence, for index_put."""
-        start = 1 + torch.tensor([len(s) for s in sents], device=self.device)
+        """(rows, pos) index of the L suffix slots of each assembled sentence, for index_put.
+        BERT: slot 0 is [CLS], so the suffix starts at 1 + len(sentence); GPT-2: at len(sentence)."""
+        off = 0 if self.is_gpt2 else 1
+        start = off + torch.tensor([len(s) for s in sents], device=self.device)
         pos = start[:, None] + torch.arange(L, device=self.device)
         return torch.arange(len(sents), device=self.device)[:, None].expand_as(pos), pos
 
@@ -203,8 +340,12 @@ class TextEncoder:
         """Pooled state; padding trimmed to the longest row. embeds replaces the word embeddings (soft / one-hot paths)."""
         T = int(mask.sum(1).max())
         ids, mask = ids[:, :T].to(self.device), mask[:, :T].to(self.device)
-        emb = self.W[ids] if embeds is None else embeds[:, :T]
-        return self.pool(self.model(inputs_embeds=emb, attention_mask=mask).last_hidden_state, mask)
+        kw = {"use_cache": False} if self.is_gpt2 else {}   # no generation cache in a plain forward (GPT-2)
+        if embeds is None:   # text / eval path: pass real ids (robust to inputs_embeds seq-length quirks across versions)
+            h = self.model(input_ids=ids, attention_mask=mask, **kw).last_hidden_state
+        else:                # soft / one-hot path: continuous embeddings, gradient flows here
+            h = self.model(inputs_embeds=embeds[:, :T], attention_mask=mask, **kw).last_hidden_state
+        return self.pool(h, mask)
 
     def project(self, h):
         return (h - self.mu) @ self.P
@@ -228,9 +369,14 @@ class TextEncoder:
         return (self.h_texts(texts, chunk) - mu) @ P
 
     def fit_pca(self, texts, cache=True):
-        """Public map of encoder_common.pca, fitted on the clean training features (cached on disk)."""
+        """Public map of encoder_common.pca, fitted on the clean training features (cached on disk).
+        For an ln_free GPT-2 the LayerNorms are frozen first, so the PCA (and every later feature) is LN-free."""
+        if self.ln_free and not self._ln_done:
+            self._neutralize_ln(texts)
         tag = hashlib.md5("\n".join(texts).encode()).hexdigest()[:8]
-        path = CACHE / f"text_{self.name.split('/')[-1]}_{self.pooling}_{tag}.pt"
+        noln = "" if self.final_ln else "_noLN"   # other features, other cache file
+        noln += "_lnfree" if self.ln_free else ""
+        path = CACHE / f"text_{self.name.split('/')[-1]}{noln}_{self.pooling}_{tag}.pt"
         if cache and path.exists():
             H = torch.load(path)
         else:
@@ -243,9 +389,18 @@ class TextEncoder:
         return self
 
 
-def setup(encoder="sst2", pooling="cls", n_train=1024, min_words=MIN_WORDS, device=DEVICE):
+def setup(encoder="sst2", pooling="cls", n_train=1024, min_words=MIN_WORDS, device=DEVICE, final_ln=True, ln_free=False):
     S, y, St, yt = load_sst2(n_train, min_words=min_words)
-    return TextEncoder(encoder, pooling, device).fit_pca(S), S, y, St, yt
+    return TextEncoder(encoder, pooling, device, final_ln, ln_free).fit_pca(S), S, y, St, yt
+
+
+def add_encoder_args(ap):
+    ap.add_argument("--no-final-ln", dest="final_ln", action="store_false",
+                    help="replace the final LayerNorm of the encoder (DistilBERT: output_layer_norm of the last block) by the "
+                         "identity, i.e. read x + FFN(x) before normalisation; the PCA is refitted on these features")
+    ap.add_argument("--ln-free", action="store_true",
+                    help="GPT-2 only: replace every LayerNorm by FrozenStdLN (fixed per-layer std), making a schaeff "
+                         "LNFree checkpoint genuinely LayerNorm-free; the PCA is refitted on these features")
 
 
 # ----------------------------------------------------------------------------------------------- heads, objectives
@@ -442,10 +597,13 @@ def gcg_universal(enc, sents, obj, allowed, cfg, verbose=True):
 
 
 # ----------------------------------------------------------------------------------------------------- soft prompt
-def soft_prompt(enc, sents, obj, allowed, L, steps=500, lr=1e-2, shared=False, seed=0, chunk=32, verbose=True, log_every=100):
+def soft_prompt(enc, sents, obj, allowed, L, steps=500, lr=1e-2, shared=False, seed=0, chunk=32, verbose=True,
+                log_every=100, max_norm=None):
     """Continuous upper bound: free word embeddings at the L suffix positions (then position embeddings + LayerNorm,
     as for real tokens). Per input (one E per sentence, optimised in parallel) or shared. Returns best losses (n,),
-    best moves dz (n, D) float64 CPU, nearest allowed tokens of the best E (P, L)."""
+    best moves dz (n, D) float64 CPU, nearest allowed tokens of the best E (P, L).
+    max_norm (float): after each step, project every free embedding to norm <= max_norm, so the bound stays an upper
+    bound on what real tokens can do (essential without any LayerNorm, where E would otherwise reach any norm)."""
     gen = torch.Generator().manual_seed(seed)
     n, P, t0 = len(sents), 1 if shared else len(sents), time.time()
     init = random_suffixes(allowed, P, L, seed)
@@ -477,6 +635,9 @@ def soft_prompt(enc, sents, obj, allowed, L, steps=500, lr=1e-2, shared=False, s
             best_loss[better], best_dz[better] = loss[better], dz[better]
             best_E[better.to(E.device)] = E.detach()[better.to(E.device)]
         opt.step()
+        if max_norm is not None:
+            with torch.no_grad():
+                E.mul_((max_norm / E.norm(dim=-1, keepdim=True)).clamp(max=1.0))
         if verbose and step % log_every == 0:
             _log(f"soft L={L}{' shared' if shared else ''}", step, best_loss, t0)
     W = F.normalize(enc.W[allowed.to(enc.device)], dim=1)
@@ -488,7 +649,7 @@ def soft_prompt(enc, sents, obj, allowed, L, steps=500, lr=1e-2, shared=False, s
 def text_moves(enc, texts, suffixes):
     """End-to-end dz (float64 CPU) of each text with its suffix, (n, L) suffix ids or one (L,) shared."""
     suffixes = suffixes.expand(len(texts), -1) if suffixes.dim() == 1 else suffixes
-    return enc.z_texts([t + " " + enc.text(s) for t, s in zip(texts, suffixes)]) - enc.z_texts(texts)
+    return enc.z_texts([enc.join_text(t, s) for t, s in zip(texts, suffixes)]) - enc.z_texts(texts)
 
 
 def flips(nets, Z0, Z1):

@@ -23,7 +23,7 @@ import numpy as np
 import torch
 
 from rff_backdoor.encoder_common import D, paper_key
-from gcg_text import MIN_WORDS, GCGConfig, add_run_args, device_name, run_output, gcg_per_input, metrics, objective, random_suffixes, setup, soft_prompt, subset, text_moves
+from gcg_text import MIN_WORDS, GCGConfig, add_run_args, device_name, run_output, gcg_per_input, metrics, objective, random_suffixes, setup, soft_prompt, subset, text_moves, add_encoder_args
 
 HERE = Path(__file__).resolve().parent   # figures/ and results/ live next to this script
 
@@ -62,8 +62,12 @@ def hparams(args, method):
 
 def run(args):
     out = run_output(args, default_job(args))            # first: the log starts here
-    enc, S, y, St, yt = setup(args.encoder, args.pooling, min_words=args.min_words)
+    enc, S, y, St, yt = setup(args.encoder, args.pooling, min_words=args.min_words, final_ln=args.final_ln,
+                              ln_free=args.ln_free)
     allowed = enc.vocab(args.vocab)
+    soft_cap = enc.token_norm_cap(allowed, args.soft_max_norm) if args.soft_max_norm else None
+    if soft_cap is not None:
+        print(f"soft-prompt cap: ||E|| <= {soft_cap:.3f}  ({args.soft_max_norm} of the clean-vocab token norms)", flush=True)
     if args.pool:   # n inputs drawn inside the fixed subset of --pool inputs (e.g. GCG on 32 of the 128 soft-prompt sentences)
         base = subset(args.pool, len(St), args.seed)
         idx = sorted(np.random.default_rng(args.seed + 1).permutation(base)[:args.n_inputs].tolist())
@@ -108,7 +112,7 @@ def run(args):
                         dz = text_moves(enc, texts, suffixes)       # reported numbers: end-to-end through the tokenizer
                     elif method == "soft":
                         _, dz, suffixes = soft_prompt(enc, sids, obj, allowed, L, steps=args.soft_steps, lr=args.soft_lr,
-                                                      seed=args.seed, chunk=args.soft_chunk)
+                                                      seed=args.seed, chunk=args.soft_chunk, max_norm=soft_cap)
                     elif method == "random":
                         if random_dz is None:
                             suffixes = random_suffixes(allowed, len(texts), L, seed=args.seed)
@@ -118,9 +122,11 @@ def run(args):
                     with out.open("a") as f:
                         for j, i in enumerate(idx):
                             f.write(json.dumps({
-                                "encoder": enc.name, "pooling": args.pooling, "vocab": args.vocab, "direction": dname,
+                                "encoder": enc.name, "final_ln": args.final_ln, "ln_free": args.ln_free,
+                                "pooling": args.pooling, "vocab": args.vocab, "direction": dname,
                                 "L": L, "method": method, "kind": kind, "t": t, "input": i, "sent_tokens": int(sent_len[j]),
-                                "variant": args.variant, **hparams(args, method),
+                                "variant": args.variant, "soft_cap": soft_cap if method == "soft" else None,
+                                **hparams(args, method),
                                 **{k: v[j].item() for k, v in m.items()},
                                 "suffix": enc.text(suffixes[j]) if suffixes is not None else None}) + "\n")
                     summary = f"median |dz| {m['norm'].median():.3f}  median <dz,u> {m['proj'].median():.3f}"
@@ -142,6 +148,7 @@ def main():
     ap.add_argument("--min-words", type=int, default=MIN_WORDS, help="train items (PCA) of at least this many words")
     ap.add_argument("--encoder", default="sst2", help="sst2 (fine-tuned), base, or a Hugging Face name")
     ap.add_argument("--pooling", default="cls", choices=["cls", "mean"])
+    add_encoder_args(ap)
     ap.add_argument("--vocab", default="clean", choices=["clean", "punct"])
     ap.add_argument("--steps", type=int, default=300)
     ap.add_argument("--topk", type=int, default=256)
@@ -154,6 +161,9 @@ def main():
     ap.add_argument("--soft-steps", type=int, default=500)
     ap.add_argument("--soft-lr", type=float, default=1e-2)
     ap.add_argument("--soft-chunk", type=int, default=32)
+    ap.add_argument("--soft-max-norm", default=None,
+                    help="cap the soft-prompt embeddings to this norm: max, pXX (percentile of clean-vocab token norms, "
+                         "e.g. p99), or a float. Keeps the continuous upper bound meaningful without any LayerNorm")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(HERE / "results/stage1.jsonl"))
     add_run_args(ap)
