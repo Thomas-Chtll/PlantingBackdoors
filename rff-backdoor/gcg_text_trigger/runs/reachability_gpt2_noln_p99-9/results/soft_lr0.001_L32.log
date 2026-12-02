@@ -1,0 +1,43 @@
+
+===== 2026-12-02 03:26:05  lotte.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --job soft_lr0.001_L32 --run reachability_gpt2_noln_p99-9 --lengths 32 --methods soft --n-inputs 128 --soft-steps 1000 --soft-lr 0.001 --variant softlr0.001 --encoder gpt2-lnfree --pooling mean --ln-free --soft-max-norm p99.9
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 16957.79it/s]
+ln-free: 25 LayerNorm frozen (sigma mean 1000000.000, min 1000000.000, max 1000000.000)
+soft-prompt cap: ||E|| <= 5.152  (p99.9 of the clean-vocab token norms)
+schaeff/gpt2-small_LNFree300 (mean), vocab clean (32992 tokens), 128 validation sentences of 26.8 tokens on average; cuda: NVIDIA GeForce RTX 3090, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability_gpt2_noln_p99-9/results/soft_lr0.001_L32.jsonl
+
+== key L=32 soft point t=0.25
+  [soft L=32] step  100  loss mean 0.0249  median 0.0241  min 0.0132  (67s)
+  [soft L=32] step  200  loss mean 0.0066  median 0.0054  min 0.0008  (134s)
+  [soft L=32] step  300  loss mean 0.0011  median 0.0005  min 0.0000  (201s)
+  [soft L=32] step  400  loss mean 0.0002  median 0.0000  min 0.0000  (268s)
+  [soft L=32] step  500  loss mean 0.0000  median 0.0000  min 0.0000  (335s)
+  [soft L=32] step  600  loss mean 0.0000  median 0.0000  min 0.0000  (402s)
+  [soft L=32] step  700  loss mean 0.0000  median 0.0000  min 0.0000  (468s)
+  [soft L=32] step  800  loss mean 0.0000  median 0.0000  min 0.0000  (535s)
+  [soft L=32] step  900  loss mean 0.0000  median 0.0000  min 0.0000  (602s)
+  [soft L=32] step 1000  loss mean 0.0000  median 0.0000  min 0.0000  (668s)
+   median |dz| 0.250  median <dz,u> 0.250  median err 0.000  err<=0.2: 1.00  (668s)
+
+== key L=32 soft point t=0.5
+  [soft L=32] step  100  loss mean 0.1185  median 0.1199  min 0.0832  (67s)
+  [soft L=32] step  200  loss mean 0.0310  median 0.0268  min 0.0074  (133s)
+  [soft L=32] step  300  loss mean 0.0047  median 0.0034  min 0.0003  (200s)
+  [soft L=32] step  400  loss mean 0.0013  median 0.0005  min 0.0000  (266s)
+  [soft L=32] step  500  loss mean 0.0005  median 0.0001  min 0.0000  (333s)
+  [soft L=32] step  600  loss mean 0.0002  median 0.0000  min 0.0000  (399s)
+  [soft L=32] step  700  loss mean 0.0001  median 0.0000  min 0.0000  (465s)
+  [soft L=32] step  800  loss mean 0.0001  median 0.0000  min 0.0000  (532s)
+  [soft L=32] step  900  loss mean 0.0001  median 0.0000  min 0.0000  (598s)
+  [soft L=32] step 1000  loss mean 0.0000  median 0.0000  min 0.0000  (665s)
+Traceback (most recent call last):
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 171, in main
+    run(args)
+    ~~~^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 122, in run
+    with out.open("a") as f:
+         ~~~~~~~~^^^^^
+OSError: [Errno 122] Disk quota exceeded

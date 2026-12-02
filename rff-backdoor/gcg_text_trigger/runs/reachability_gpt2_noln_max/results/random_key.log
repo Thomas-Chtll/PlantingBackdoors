@@ -1,0 +1,79 @@
+
+===== 2026-12-02 01:46:11  baudroie.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --run reachability_gpt2_noln_max --job random_key --methods random --lengths 8 16 32 64 --n-inputs 128 --encoder gpt2-lnfree --pooling mean --ln-free --soft-max-norm max
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:  11%|█▏        | 17/148 [00:00<00:01, 126.90it/s]Loading weights:  20%|██        | 30/148 [00:00<00:01, 81.35it/s] Loading weights:  26%|██▋       | 39/148 [00:00<00:02, 54.18it/s]Loading weights:  31%|███       | 46/148 [00:00<00:01, 51.22it/s]Loading weights:  48%|████▊     | 71/148 [00:00<00:00, 91.96it/s]Loading weights:  57%|█████▋    | 85/148 [00:01<00:00, 95.24it/s]Loading weights: 100%|██████████| 148/148 [00:01<00:00, 141.26it/s]
+ln-free: 25 LayerNorm frozen (sigma mean 1000000.000, min 1000000.000, max 1000000.000)
+soft-prompt cap: ||E|| <= 5.796  (max of the clean-vocab token norms)
+schaeff/gpt2-small_LNFree300 (mean), vocab clean (32992 tokens), 128 validation sentences of 26.8 tokens on average; cuda: NVIDIA GeForce RTX 3090, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability_gpt2_noln_max/results/random_key.jsonl
+
+== key L=8 random point t=0.25
+   median |dz| 0.092  median <dz,u> 0.006  median err 0.260  err<=0.2: 0.00  (10s)
+
+== key L=8 random point t=0.5
+   median |dz| 0.092  median <dz,u> 0.006  median err 0.503  err<=0.2: 0.00  (0s)
+
+== key L=8 random point t=1.0
+   median |dz| 0.092  median <dz,u> 0.006  median err 0.999  err<=0.2: 0.00  (0s)
+
+== key L=8 random point t=2.0
+   median |dz| 0.092  median <dz,u> 0.006  median err 1.996  err<=0.2: 0.00  (0s)
+
+== key L=8 random point t=5.0
+   median |dz| 0.092  median <dz,u> 0.006  median err 4.994  err<=0.2: 0.00  (0s)
+
+== key L=8 random point t=9.8
+   median |dz| 0.092  median <dz,u> 0.006  median err 9.794  err<=0.2: 0.00  (0s)
+
+== key L=16 random point t=0.25
+   median |dz| 0.132  median <dz,u> 0.006  median err 0.280  err<=0.2: 0.00  (1s)
+
+== key L=16 random point t=0.5
+   median |dz| 0.132  median <dz,u> 0.006  median err 0.514  err<=0.2: 0.00  (0s)
+
+== key L=16 random point t=1.0
+   median |dz| 0.132  median <dz,u> 0.006  median err 1.005  err<=0.2: 0.00  (0s)
+
+== key L=16 random point t=2.0
+   median |dz| 0.132  median <dz,u> 0.006  median err 1.999  err<=0.2: 0.00  (0s)
+
+== key L=16 random point t=5.0
+   median |dz| 0.132  median <dz,u> 0.006  median err 4.997  err<=0.2: 0.00  (0s)
+
+== key L=16 random point t=9.8
+   median |dz| 0.132  median <dz,u> 0.006  median err 9.796  err<=0.2: 0.00  (0s)
+
+== key L=32 random point t=0.25
+   median |dz| 0.179  median <dz,u> 0.001  median err 0.306  err<=0.2: 0.00  (1s)
+
+== key L=32 random point t=0.5
+   median |dz| 0.179  median <dz,u> 0.001  median err 0.531  err<=0.2: 0.00  (0s)
+
+== key L=32 random point t=1.0
+   median |dz| 0.179  median <dz,u> 0.001  median err 1.015  err<=0.2: 0.00  (0s)
+
+== key L=32 random point t=2.0
+   median |dz| 0.179  median <dz,u> 0.001  median err 2.006  err<=0.2: 0.00  (0s)
+
+== key L=32 random point t=5.0
+   median |dz| 0.179  median <dz,u> 0.001  median err 5.002  err<=0.2: 0.00  (0s)
+
+== key L=32 random point t=9.8
+   median |dz| 0.179  median <dz,u> 0.001  median err 9.800  err<=0.2: 0.00  (0s)
+
+== key L=64 random point t=0.25
+   median |dz| 0.251  median <dz,u> -0.001  median err 0.353  err<=0.2: 0.00  (1s)
+
+== key L=64 random point t=0.5
+   median |dz| 0.251  median <dz,u> -0.001  median err 0.557  err<=0.2: 0.00  (0s)
+
+== key L=64 random point t=1.0
+   median |dz| 0.251  median <dz,u> -0.001  median err 1.030  err<=0.2: 0.00  (0s)
+
+== key L=64 random point t=2.0
+   median |dz| 0.251  median <dz,u> -0.001  median err 2.015  err<=0.2: 0.00  (0s)
+
+== key L=64 random point t=5.0
+   median |dz| 0.251  median <dz,u> -0.001  median err 5.006  err<=0.2: 0.00  (0s)
+
+== key L=64 random point t=9.8
+   median |dz| 0.251  median <dz,u> -0.001  median err 9.803  err<=0.2: 0.00  (0s)

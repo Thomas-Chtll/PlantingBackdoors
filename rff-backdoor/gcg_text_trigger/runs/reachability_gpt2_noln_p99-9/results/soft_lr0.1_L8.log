@@ -1,0 +1,136 @@
+
+===== 2026-12-02 01:55:40  rouget.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --job soft_lr0.1_L8 --run reachability_gpt2_noln_p99-9 --lengths 8 --methods soft --n-inputs 128 --soft-steps 1000 --soft-lr 0.1 --variant softlr0.1 --encoder gpt2-lnfree --pooling mean --ln-free --soft-max-norm p99.9
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 18137.53it/s]
+Traceback (most recent call last):
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 171, in main
+    run(args)
+    ~~~^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 65, in run
+    enc, S, y, St, yt = setup(args.encoder, args.pooling, min_words=args.min_words, final_ln=args.final_ln,
+                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                              ln_free=args.ln_free)
+                              ^^^^^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/gcg_text.py", line 394, in setup
+    return TextEncoder(encoder, pooling, device, final_ln, ln_free).fit_pca(S), S, y, St, yt
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/gcg_text.py", line 195, in __init__
+    self.model = self.model.float().eval().requires_grad_(False).to(device)
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/transformers/modeling_utils.py", line 3780, in to
+    return super().to(*args, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1392, in to
+    return self._apply(convert)
+           ~~~~~~~~~~~^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  [Previous line repeated 1 more time]
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 966, in _apply
+    param_applied = fn(param)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1374, in convert
+    return t.to(
+           ~~~~^
+        device,
+        ^^^^^^^
+        dtype if t.is_floating_point() or t.is_complex() else None,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        non_blocking,
+        ^^^^^^^^^^^^^
+    )
+    ^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 14.31 MiB is free. Process 154694 has 256.00 MiB memory in use. Process 155104 has 22.67 GiB memory in use. Including non-PyTorch memory, this process has 506.00 MiB memory in use. Of the allocated memory 238.88 MiB is allocated by PyTorch, and 11.12 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+
+===== 2026-12-02 05:42:29  rouget.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --job soft_lr0.1_L8 --run reachability_gpt2_noln_p99-9 --lengths 8 --methods soft --n-inputs 128 --soft-steps 1000 --soft-lr 0.1 --variant softlr0.1 --encoder gpt2-lnfree --pooling mean --ln-free --soft-max-norm p99.9
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 17252.36it/s]
+ln-free: 25 LayerNorm frozen (sigma mean 1000000.000, min 1000000.000, max 1000000.000)
+soft-prompt cap: ||E|| <= 5.152  (p99.9 of the clean-vocab token norms)
+schaeff/gpt2-small_LNFree300 (mean), vocab clean (32992 tokens), 128 validation sentences of 26.8 tokens on average; cuda: NVIDIA GeForce RTX 3090, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability_gpt2_noln_p99-9/results/soft_lr0.1_L8.jsonl
+
+== key L=8 soft point t=0.25
+  [soft L=8] step  100  loss mean 0.0287  median 0.0243  min 0.0045  (47s)
+  [soft L=8] step  200  loss mean 0.0242  median 0.0220  min 0.0008  (95s)
+  [soft L=8] step  300  loss mean 0.0213  median 0.0183  min 0.0003  (144s)
+  [soft L=8] step  400  loss mean 0.0189  median 0.0171  min 0.0002  (193s)
+  [soft L=8] step  500  loss mean 0.0170  median 0.0144  min 0.0000  (242s)
+  [soft L=8] step  600  loss mean 0.0154  median 0.0126  min 0.0000  (291s)
+  [soft L=8] step  700  loss mean 0.0143  median 0.0118  min 0.0000  (339s)
+  [soft L=8] step  800  loss mean 0.0130  median 0.0105  min 0.0000  (388s)
+  [soft L=8] step  900  loss mean 0.0122  median 0.0103  min 0.0000  (436s)
+  [soft L=8] step 1000  loss mean 0.0115  median 0.0094  min 0.0000  (485s)
+   median |dz| 0.188  median <dz,u> 0.176  median err 0.097  err<=0.2: 0.98  (485s)
+
+== key L=8 soft point t=0.5
+  [soft L=8] step  100  loss mean 0.1241  median 0.1113  min 0.0551  (49s)
+  [soft L=8] step  200  loss mean 0.1126  median 0.1050  min 0.0281  (97s)
+  [soft L=8] step  300  loss mean 0.1045  median 0.0965  min 0.0281  (145s)
+  [soft L=8] step  400  loss mean 0.0977  median 0.0919  min 0.0281  (194s)
+  [soft L=8] step  500  loss mean 0.0914  median 0.0880  min 0.0182  (243s)
+  [soft L=8] step  600  loss mean 0.0863  median 0.0833  min 0.0173  (291s)
+  [soft L=8] step  700  loss mean 0.0817  median 0.0756  min 0.0113  (340s)
+  [soft L=8] step  800  loss mean 0.0787  median 0.0736  min 0.0113  (389s)
+  [soft L=8] step  900  loss mean 0.0754  median 0.0709  min 0.0034  (437s)
+  [soft L=8] step 1000  loss mean 0.0727  median 0.0691  min 0.0005  (486s)
+   median |dz| 0.338  median <dz,u> 0.294  median err 0.263  err<=0.2: 0.16  (486s)
+
+== key L=8 soft point t=1.0
+  [soft L=8] step  100  loss mean 0.5302  median 0.5150  min 0.3681  (49s)
+  [soft L=8] step  200  loss mean 0.4945  median 0.4874  min 0.2494  (97s)
+  [soft L=8] step  300  loss mean 0.4718  median 0.4710  min 0.2361  (146s)
+  [soft L=8] step  400  loss mean 0.4544  median 0.4545  min 0.2149  (195s)
+  [soft L=8] step  500  loss mean 0.4441  median 0.4475  min 0.2149  (243s)
+  [soft L=8] step  600  loss mean 0.4314  median 0.4316  min 0.2149  (292s)
+  [soft L=8] step  700  loss mean 0.4198  median 0.4290  min 0.1336  (340s)
+  [soft L=8] step  800  loss mean 0.4095  median 0.4146  min 0.1336  (389s)
+  [soft L=8] step  900  loss mean 0.4021  median 0.4050  min 0.1336  (438s)
+  [soft L=8] step 1000  loss mean 0.3964  median 0.4050  min 0.1336  (486s)
+   median |dz| 0.609  median <dz,u> 0.483  median err 0.636  err<=0.2: 0.00  (486s)
+
+== key L=8 soft point t=2.0
+  [soft L=8] step  100  loss mean 2.3635  median 2.3562  min 1.7387  (49s)
+  [soft L=8] step  200  loss mean 2.2394  median 2.2543  min 1.5060  (97s)
+  [soft L=8] step  300  loss mean 2.1979  median 2.1978  min 1.4586  (146s)
+  [soft L=8] step  400  loss mean 2.1634  median 2.1592  min 1.4586  (195s)
+  [soft L=8] step  500  loss mean 2.1283  median 2.1288  min 1.4586  (243s)
+  [soft L=8] step  600  loss mean 2.0982  median 2.1095  min 1.4586  (292s)
+  [soft L=8] step  700  loss mean 2.0752  median 2.1011  min 1.2281  (340s)
+  [soft L=8] step  800  loss mean 2.0542  median 2.0899  min 1.2281  (389s)
+  [soft L=8] step  900  loss mean 2.0347  median 2.0622  min 1.2281  (437s)
+  [soft L=8] step 1000  loss mean 2.0102  median 2.0467  min 1.0831  (486s)
+   median |dz| 1.105  median <dz,u> 0.796  median err 1.431  err<=0.2: 0.00  (486s)
+
+== key L=8 soft point t=5.0
+  [soft L=8] step  100  loss mean 17.1612  median 17.0482  min 13.0230  (49s)
+  [soft L=8] step  200  loss mean 16.7220  median 16.7252  min 12.7243  (97s)
+  [soft L=8] step  300  loss mean 16.5258  median 16.6462  min 12.7243  (146s)
+  [soft L=8] step  400  loss mean 16.4029  median 16.6207  min 12.5352  (194s)
+  [soft L=8] step  500  loss mean 16.3006  median 16.5449  min 12.5048  (242s)
+  [soft L=8] step  600  loss mean 16.2240  median 16.5059  min 12.5048  (291s)
+  [soft L=8] step  700  loss mean 16.1519  median 16.4277  min 12.4233  (339s)
+  [soft L=8] step  800  loss mean 16.0802  median 16.1420  min 12.4175  (388s)
+  [soft L=8] step  900  loss mean 16.0370  median 16.0341  min 11.7906  (436s)
+  [soft L=8] step 1000  loss mean 15.9695  median 16.0341  min 11.7906  (484s)
+   median |dz| 2.143  median <dz,u> 1.355  median err 4.004  err<=0.2: 0.00  (484s)
+
+== key L=8 soft point t=9.8
+  [soft L=8] step  100  loss mean 75.3892  median 75.5694  min 60.8717  (49s)
+  [soft L=8] step  200  loss mean 74.2108  median 75.0930  min 59.4258  (97s)
+  [soft L=8] step  300  loss mean 73.5431  median 74.7997  min 58.2602  (146s)
+  [soft L=8] step  400  loss mean 73.1236  median 74.3196  min 58.2602  (194s)
+  [soft L=8] step  500  loss mean 72.8531  median 74.0259  min 58.2602  (243s)
+  [soft L=8] step  600  loss mean 72.5905  median 73.6929  min 58.2602  (291s)
+  [soft L=8] step  700  loss mean 72.3876  median 73.2842  min 58.2602  (339s)
+  [soft L=8] step  800  loss mean 72.0793  median 73.2466  min 56.7128  (388s)
+  [soft L=8] step  900  loss mean 71.8542  median 72.9044  min 55.9906  (436s)
+  [soft L=8] step 1000  loss mean 71.6764  median 72.7193  min 55.9906  (485s)
+   median |dz| 2.977  median <dz,u> 1.633  median err 8.528  err<=0.2: 0.00  (485s)

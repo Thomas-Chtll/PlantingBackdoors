@@ -1,0 +1,85 @@
+
+===== 2026-12-02 04:37:08  nandou.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --job soft_lr0.003_L8 --run reachability_gpt2_noln_p99-9 --lengths 8 --methods soft --n-inputs 128 --soft-steps 1000 --soft-lr 0.003 --variant softlr0.003 --encoder gpt2-lnfree --pooling mean --ln-free --soft-max-norm p99.9
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 15047.20it/s]
+ln-free: 25 LayerNorm frozen (sigma mean 1000000.000, min 1000000.000, max 1000000.000)
+soft-prompt cap: ||E|| <= 5.152  (p99.9 of the clean-vocab token norms)
+schaeff/gpt2-small_LNFree300 (mean), vocab clean (32992 tokens), 128 validation sentences of 26.8 tokens on average; cuda: NVIDIA RTX A5000, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability_gpt2_noln_p99-9/results/soft_lr0.003_L8.jsonl
+
+== key L=8 soft point t=0.25
+  [soft L=8] step  100  loss mean 0.0185  median 0.0183  min 0.0077  (43s)
+  [soft L=8] step  200  loss mean 0.0046  median 0.0038  min 0.0005  (87s)
+  [soft L=8] step  300  loss mean 0.0020  median 0.0011  min 0.0000  (130s)
+  [soft L=8] step  400  loss mean 0.0011  median 0.0004  min 0.0000  (174s)
+  [soft L=8] step  500  loss mean 0.0007  median 0.0002  min 0.0000  (218s)
+  [soft L=8] step  600  loss mean 0.0006  median 0.0001  min 0.0000  (262s)
+  [soft L=8] step  700  loss mean 0.0005  median 0.0000  min 0.0000  (305s)
+  [soft L=8] step  800  loss mean 0.0004  median 0.0000  min 0.0000  (349s)
+  [soft L=8] step  900  loss mean 0.0003  median 0.0000  min 0.0000  (393s)
+  [soft L=8] step 1000  loss mean 0.0003  median 0.0000  min 0.0000  (437s)
+   median |dz| 0.249  median <dz,u> 0.249  median err 0.001  err<=0.2: 1.00  (437s)
+
+== key L=8 soft point t=0.5
+  [soft L=8] step  100  loss mean 0.0972  median 0.0987  min 0.0408  (44s)
+  [soft L=8] step  200  loss mean 0.0423  median 0.0412  min 0.0041  (87s)
+  [soft L=8] step  300  loss mean 0.0293  median 0.0272  min 0.0005  (131s)
+  [soft L=8] step  400  loss mean 0.0237  median 0.0218  min 0.0001  (175s)
+  [soft L=8] step  500  loss mean 0.0199  median 0.0172  min 0.0000  (218s)
+  [soft L=8] step  600  loss mean 0.0171  median 0.0143  min 0.0000  (262s)
+  [soft L=8] step  700  loss mean 0.0155  median 0.0122  min 0.0000  (306s)
+  [soft L=8] step  800  loss mean 0.0142  median 0.0102  min 0.0000  (349s)
+  [soft L=8] step  900  loss mean 0.0130  median 0.0092  min 0.0000  (393s)
+  [soft L=8] step 1000  loss mean 0.0121  median 0.0083  min 0.0000  (437s)
+   median |dz| 0.439  median <dz,u> 0.434  median err 0.091  err<=0.2: 0.98  (437s)
+
+== key L=8 soft point t=1.0
+  [soft L=8] step  100  loss mean 0.4987  median 0.5068  min 0.2751  (44s)
+  [soft L=8] step  200  loss mean 0.3183  median 0.3205  min 0.0904  (87s)
+  [soft L=8] step  300  loss mean 0.2649  median 0.2663  min 0.0470  (131s)
+  [soft L=8] step  400  loss mean 0.2397  median 0.2402  min 0.0307  (175s)
+  [soft L=8] step  500  loss mean 0.2231  median 0.2177  min 0.0307  (218s)
+  [soft L=8] step  600  loss mean 0.2101  median 0.2084  min 0.0204  (262s)
+  [soft L=8] step  700  loss mean 0.2007  median 0.1980  min 0.0159  (305s)
+  [soft L=8] step  800  loss mean 0.1925  median 0.1877  min 0.0114  (349s)
+  [soft L=8] step  900  loss mean 0.1869  median 0.1856  min 0.0114  (393s)
+  [soft L=8] step 1000  loss mean 0.1819  median 0.1789  min 0.0106  (436s)
+   median |dz| 0.712  median <dz,u> 0.664  median err 0.423  err<=0.2: 0.09  (436s)
+
+== key L=8 soft point t=2.0
+  [soft L=8] step  100  loss mean 2.4303  median 2.4515  min 1.6988  (44s)
+  [soft L=8] step  200  loss mean 1.9121  median 1.9334  min 1.0072  (87s)
+  [soft L=8] step  300  loss mean 1.7524  median 1.7844  min 0.7246  (131s)
+  [soft L=8] step  400  loss mean 1.6666  median 1.6921  min 0.6525  (175s)
+  [soft L=8] step  500  loss mean 1.6065  median 1.6552  min 0.6525  (218s)
+  [soft L=8] step  600  loss mean 1.5624  median 1.6164  min 0.5602  (262s)
+  [soft L=8] step  700  loss mean 1.5222  median 1.5805  min 0.4583  (306s)
+  [soft L=8] step  800  loss mean 1.4876  median 1.5354  min 0.4583  (349s)
+  [soft L=8] step  900  loss mean 1.4645  median 1.5331  min 0.4583  (393s)
+  [soft L=8] step 1000  loss mean 1.4406  median 1.5266  min 0.4583  (436s)
+   median |dz| 1.206  median <dz,u> 0.980  median err 1.236  err<=0.2: 0.00  (436s)
+
+== key L=8 soft point t=5.0
+  [soft L=8] step  100  loss mean 18.6050  median 18.7065  min 14.6745  (44s)
+  [soft L=8] step  200  loss mean 16.4280  median 16.6519  min 12.3651  (87s)
+  [soft L=8] step  300  loss mean 15.7298  median 15.9074  min 11.6238  (131s)
+  [soft L=8] step  400  loss mean 15.3559  median 15.6327  min 11.0094  (174s)
+  [soft L=8] step  500  loss mean 15.0713  median 15.3600  min 10.6736  (218s)
+  [soft L=8] step  600  loss mean 14.8586  median 15.0998  min 10.3319  (261s)
+  [soft L=8] step  700  loss mean 14.6717  median 14.8875  min 10.0905  (305s)
+  [soft L=8] step  800  loss mean 14.5109  median 14.5560  min 9.8751  (349s)
+  [soft L=8] step  900  loss mean 14.3916  median 14.5105  min 9.8285  (392s)
+  [soft L=8] step 1000  loss mean 14.2792  median 14.4675  min 9.8285  (436s)
+   median |dz| 2.412  median <dz,u> 1.630  median err 3.804  err<=0.2: 0.00  (436s)
+
+== key L=8 soft point t=9.8
+  [soft L=8] step  100  loss mean 79.7105  median 80.2829  min 67.3413  (44s)
+  [soft L=8] step  200  loss mean 73.5894  median 74.3706  min 59.9746  (87s)
+  [soft L=8] step  300  loss mean 71.5555  median 72.3822  min 57.3017  (131s)
+  [soft L=8] step  400  loss mean 70.3072  median 71.1019  min 56.1124  (175s)
+  [soft L=8] step  500  loss mean 69.4678  median 70.2330  min 54.8772  (218s)
+  [soft L=8] step  600  loss mean 68.7177  median 69.9622  min 54.0626  (262s)
+  [soft L=8] step  700  loss mean 68.1218  median 68.9849  min 53.7370  (305s)
+  [soft L=8] step  800  loss mean 67.6661  median 68.4467  min 53.0697  (349s)
+  [soft L=8] step  900  loss mean 67.2779  median 67.9191  min 52.8731  (393s)
+  [soft L=8] step 1000  loss mean 66.9171  median 67.5942  min 52.8731  (436s)
+   median |dz| 3.508  median <dz,u> 2.065  median err 8.222  err<=0.2: 0.00  (436s)

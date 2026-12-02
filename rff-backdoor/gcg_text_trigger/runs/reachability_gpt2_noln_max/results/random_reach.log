@@ -1,0 +1,139 @@
+
+===== 2026-12-02 01:47:53  baudroie.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --run reachability_gpt2_noln_max --job random_reach --methods random --lengths 8 16 32 64 --directions key pc1 pc2 pc4 pc8 pc16 pc24 pc32 rand0 rand1 rand2 --targets --reach --n-inputs 128 --encoder gpt2-lnfree --pooling mean --ln-free --soft-max-norm max
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 16188.73it/s]
+ln-free: 25 LayerNorm frozen (sigma mean 1000000.000, min 1000000.000, max 1000000.000)
+soft-prompt cap: ||E|| <= 5.796  (max of the clean-vocab token norms)
+schaeff/gpt2-small_LNFree300 (mean), vocab clean (32992 tokens), 128 validation sentences of 26.8 tokens on average; cuda: NVIDIA GeForce RTX 3090, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability_gpt2_noln_max/results/random_reach.jsonl
+
+== key L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> 0.006  (1s)
+
+== key L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> 0.006  (1s)
+
+== key L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> 0.001  (1s)
+
+== key L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> -0.001  (1s)
+
+== pc1 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> -0.046  (1s)
+
+== pc1 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> -0.067  (1s)
+
+== pc1 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> -0.080  (1s)
+
+== pc1 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> -0.083  (1s)
+
+== pc2 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> -0.020  (1s)
+
+== pc2 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> -0.034  (1s)
+
+== pc2 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> -0.055  (1s)
+
+== pc2 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> -0.060  (1s)
+
+== pc4 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> 0.009  (1s)
+
+== pc4 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> 0.023  (1s)
+
+== pc4 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> 0.053  (1s)
+
+== pc4 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> 0.099  (1s)
+
+== pc8 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> -0.004  (1s)
+
+== pc8 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> -0.014  (1s)
+
+== pc8 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> -0.034  (1s)
+
+== pc8 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> -0.057  (1s)
+
+== pc16 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> -0.001  (1s)
+
+== pc16 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> -0.000  (1s)
+
+== pc16 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> -0.004  (1s)
+
+== pc16 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> -0.009  (1s)
+
+== pc24 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> 0.001  (1s)
+
+== pc24 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> 0.000  (1s)
+
+== pc24 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> 0.001  (1s)
+
+== pc24 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> 0.003  (1s)
+
+== pc32 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> 0.004  (1s)
+
+== pc32 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> 0.006  (1s)
+
+== pc32 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> 0.010  (1s)
+
+== pc32 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> 0.014  (1s)
+
+== rand0 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> -0.022  (1s)
+
+== rand0 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> -0.025  (1s)
+
+== rand0 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> -0.018  (1s)
+
+== rand0 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> -0.002  (1s)
+
+== rand1 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> -0.004  (1s)
+
+== rand1 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> -0.003  (1s)
+
+== rand1 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> -0.008  (1s)
+
+== rand1 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> -0.002  (1s)
+
+== rand2 L=8 random proj t=None
+   median |dz| 0.092  median <dz,u> 0.004  (1s)
+
+== rand2 L=16 random proj t=None
+   median |dz| 0.132  median <dz,u> 0.003  (1s)
+
+== rand2 L=32 random proj t=None
+   median |dz| 0.179  median <dz,u> -0.004  (1s)
+
+== rand2 L=64 random proj t=None
+   median |dz| 0.251  median <dz,u> -0.017  (1s)
