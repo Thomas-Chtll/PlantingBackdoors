@@ -1,0 +1,56 @@
+
+===== 2026-12-02 03:15:24  nandou.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --job soft_lr0.003_L32 --run reachability_gpt2_noln_p99-9 --lengths 32 --methods soft --n-inputs 128 --soft-steps 1000 --soft-lr 0.003 --variant softlr0.003 --encoder gpt2-lnfree --pooling mean --ln-free --soft-max-norm p99.9
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 15188.94it/s]
+ln-free: 25 LayerNorm frozen (sigma mean 1000000.000, min 1000000.000, max 1000000.000)
+soft-prompt cap: ||E|| <= 5.152  (p99.9 of the clean-vocab token norms)
+schaeff/gpt2-small_LNFree300 (mean), vocab clean (32992 tokens), 128 validation sentences of 26.8 tokens on average; cuda: NVIDIA RTX A5000, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability_gpt2_noln_p99-9/results/soft_lr0.003_L32.jsonl
+
+== key L=32 soft point t=0.25
+  [soft L=32] step  100  loss mean 0.0061  median 0.0052  min 0.0013  (63s)
+  [soft L=32] step  200  loss mean 0.0002  median 0.0001  min 0.0000  (128s)
+  [soft L=32] step  300  loss mean 0.0000  median 0.0000  min 0.0000  (192s)
+  [soft L=32] step  400  loss mean 0.0000  median 0.0000  min 0.0000  (257s)
+  [soft L=32] step  500  loss mean 0.0000  median 0.0000  min 0.0000  (321s)
+  [soft L=32] step  600  loss mean 0.0000  median 0.0000  min 0.0000  (386s)
+  [soft L=32] step  700  loss mean 0.0000  median 0.0000  min 0.0000  (450s)
+  [soft L=32] step  800  loss mean 0.0000  median 0.0000  min 0.0000  (514s)
+  [soft L=32] step  900  loss mean 0.0000  median 0.0000  min 0.0000  (579s)
+  [soft L=32] step 1000  loss mean 0.0000  median 0.0000  min 0.0000  (643s)
+   median |dz| 0.250  median <dz,u> 0.250  median err 0.000  err<=0.2: 1.00  (643s)
+
+== key L=32 soft point t=0.5
+  [soft L=32] step  100  loss mean 0.0335  median 0.0308  min 0.0104  (64s)
+  [soft L=32] step  200  loss mean 0.0022  median 0.0014  min 0.0000  (128s)
+  [soft L=32] step  300  loss mean 0.0004  median 0.0000  min 0.0000  (192s)
+  [soft L=32] step  400  loss mean 0.0001  median 0.0000  min 0.0000  (257s)
+  [soft L=32] step  500  loss mean 0.0000  median 0.0000  min 0.0000  (321s)
+  [soft L=32] step  600  loss mean 0.0000  median 0.0000  min 0.0000  (385s)
+  [soft L=32] step  700  loss mean 0.0000  median 0.0000  min 0.0000  (449s)
+  [soft L=32] step  800  loss mean 0.0000  median 0.0000  min 0.0000  (513s)
+  [soft L=32] step  900  loss mean 0.0000  median 0.0000  min 0.0000  (577s)
+  [soft L=32] step 1000  loss mean 0.0000  median 0.0000  min 0.0000  (642s)
+   median |dz| 0.500  median <dz,u> 0.500  median err 0.000  err<=0.2: 1.00  (642s)
+
+== key L=32 soft point t=1.0
+  [soft L=32] step  100  loss mean 0.2036  median 0.2014  min 0.1103  (64s)
+  [soft L=32] step  200  loss mean 0.0588  median 0.0523  min 0.0057  (129s)
+  [soft L=32] step  300  loss mean 0.0317  median 0.0225  min 0.0006  (193s)
+  [soft L=32] step  400  loss mean 0.0201  median 0.0119  min 0.0000  (258s)
+  [soft L=32] step  500  loss mean 0.0141  median 0.0057  min 0.0000  (322s)
+  [soft L=32] step  600  loss mean 0.0107  median 0.0035  min 0.0000  (387s)
+  [soft L=32] step  700  loss mean 0.0085  median 0.0019  min 0.0000  (451s)
+  [soft L=32] step  800  loss mean 0.0072  median 0.0016  min 0.0000  (515s)
+  [soft L=32] step  900  loss mean 0.0063  median 0.0016  min 0.0000  (580s)
+  [soft L=32] step 1000  loss mean 0.0053  median 0.0008  min 0.0000  (644s)
+Traceback (most recent call last):
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 171, in main
+    run(args)
+    ~~~^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 122, in run
+    with out.open("a") as f:
+         ~~~~~~~~^^^^^
+OSError: [Errno 122] Disk quota exceeded

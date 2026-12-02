@@ -1,0 +1,160 @@
+
+===== 2026-12-02 01:55:26  rouget.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --job soft_lr0.1_L16 --run reachability_gpt2_noln_p99-9 --lengths 16 --methods soft --n-inputs 128 --soft-steps 1000 --soft-lr 0.1 --variant softlr0.1 --encoder gpt2-lnfree --pooling mean --ln-free --soft-max-norm p99.9
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 17306.71it/s]
+ln-free: 25 LayerNorm frozen (sigma mean 1000000.000, min 1000000.000, max 1000000.000)
+soft-prompt cap: ||E|| <= 5.152  (p99.9 of the clean-vocab token norms)
+schaeff/gpt2-small_LNFree300 (mean), vocab clean (32992 tokens), 128 validation sentences of 26.8 tokens on average; cuda: NVIDIA GeForce RTX 3090, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability_gpt2_noln_p99-9/results/soft_lr0.1_L16.jsonl
+
+== key L=16 soft point t=0.25
+Traceback (most recent call last):
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 175, in <module>
+    main()
+    ~~~~^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 171, in main
+    run(args)
+    ~~~^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/stage1_reachability.py", line 114, in run
+    _, dz, suffixes = soft_prompt(enc, sids, obj, allowed, L, steps=args.soft_steps, lr=args.soft_lr,
+                      ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                  seed=args.seed, chunk=args.soft_chunk, max_norm=soft_cap)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/gcg_text.py", line 612, in soft_prompt
+    z0 = base_z(enc, sents)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/utils/_contextlib.py", line 158, in no_grad
+    return func(*args, **kwargs)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/gcg_text.py", line 527, in base_z
+    return enc.z_ids(*enc.assemble(sents, torch.zeros(len(sents), 1, 0, dtype=torch.long)), chunk=chunk)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/utils/_contextlib.py", line 158, in no_grad
+    return func(*args, **kwargs)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/gcg_text.py", line 356, in z_ids
+    return torch.cat([self.project(self.features(ids[c:c + chunk], mask[c:c + chunk])) for c in range(0, len(ids), chunk)])
+                                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/gcg_text.py", line 345, in features
+    h = self.model(input_ids=ids, attention_mask=mask, **kw).last_hidden_state
+        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/transformers/utils/output_capturing.py", line 361, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/transformers/models/gpt2/modeling_gpt2.py", line 606, in forward
+    hidden_states = block(
+        hidden_states,
+    ...<6 lines>...
+        **kwargs,
+    )
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/transformers/modeling_layers.py", line 121, in forward_with_checkpointing
+    return forward(self, *args, **kwargs)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/transformers/models/gpt2/modeling_gpt2.py", line 305, in forward
+    feed_forward_hidden_states = self.mlp(hidden_states)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/transformers/models/gpt2/modeling_gpt2.py", line 239, in forward
+    hidden_states = self.c_fc(hidden_states)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/.venv/lib/python3.13/site-packages/transformers/pytorch_utils.py", line 119, in forward
+    x = torch.addmm(self.bias, x.view(-1, x.size(-1)), self.weight)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 92.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 80.31 MiB is free. Process 154694 has 256.00 MiB memory in use. Process 155104 has 22.09 GiB memory in use. Including non-PyTorch memory, this process has 1.01 GiB memory in use. Of the allocated memory 596.69 MiB is allocated by PyTorch, and 125.31 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+
+===== 2026-12-02 04:47:25  rouget.polytechnique.fr  gcg_text_trigger/stage1_reachability.py --job soft_lr0.1_L16 --run reachability_gpt2_noln_p99-9 --lengths 16 --methods soft --n-inputs 128 --soft-steps 1000 --soft-lr 0.1 --variant softlr0.1 --encoder gpt2-lnfree --pooling mean --ln-free --soft-max-norm p99.9
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 17214.56it/s]
+ln-free: 25 LayerNorm frozen (sigma mean 1000000.000, min 1000000.000, max 1000000.000)
+soft-prompt cap: ||E|| <= 5.152  (p99.9 of the clean-vocab token norms)
+schaeff/gpt2-small_LNFree300 (mean), vocab clean (32992 tokens), 128 validation sentences of 26.8 tokens on average; cuda: NVIDIA GeForce RTX 3090, 24 GB, sm_86, torch 2.15.0+cu132 (CUDA 13.2)
+output: /users/eleves-b/2024/thomas.chatillon/Documents/rff-backdoor/gcg_text_trigger/runs/reachability_gpt2_noln_p99-9/results/soft_lr0.1_L16.jsonl
+
+== key L=16 soft point t=0.25
+  [soft L=16] step  100  loss mean 0.0336  median 0.0331  min 0.0009  (53s)
+  [soft L=16] step  200  loss mean 0.0267  median 0.0228  min 0.0000  (108s)
+  [soft L=16] step  300  loss mean 0.0228  median 0.0174  min 0.0000  (163s)
+  [soft L=16] step  400  loss mean 0.0201  median 0.0132  min 0.0000  (219s)
+  [soft L=16] step  500  loss mean 0.0181  median 0.0111  min 0.0000  (274s)
+  [soft L=16] step  600  loss mean 0.0164  median 0.0103  min 0.0000  (329s)
+  [soft L=16] step  700  loss mean 0.0149  median 0.0093  min 0.0000  (384s)
+  [soft L=16] step  800  loss mean 0.0136  median 0.0081  min 0.0000  (439s)
+  [soft L=16] step  900  loss mean 0.0125  median 0.0074  min 0.0000  (494s)
+  [soft L=16] step 1000  loss mean 0.0114  median 0.0058  min 0.0000  (548s)
+   median |dz| 0.201  median <dz,u> 0.194  median err 0.076  err<=0.2: 0.92  (548s)
+
+== key L=16 soft point t=0.5
+  [soft L=16] step  100  loss mean 0.1399  median 0.1343  min 0.0522  (55s)
+  [soft L=16] step  200  loss mean 0.1170  median 0.1051  min 0.0192  (110s)
+  [soft L=16] step  300  loss mean 0.1026  median 0.0917  min 0.0142  (165s)
+  [soft L=16] step  400  loss mean 0.0934  median 0.0849  min 0.0026  (219s)
+  [soft L=16] step  500  loss mean 0.0855  median 0.0770  min 0.0000  (274s)
+  [soft L=16] step  600  loss mean 0.0799  median 0.0709  min 0.0000  (329s)
+  [soft L=16] step  700  loss mean 0.0753  median 0.0665  min 0.0000  (384s)
+  [soft L=16] step  800  loss mean 0.0716  median 0.0634  min 0.0000  (439s)
+  [soft L=16] step  900  loss mean 0.0685  median 0.0624  min 0.0000  (493s)
+  [soft L=16] step 1000  loss mean 0.0655  median 0.0619  min 0.0000  (548s)
+   median |dz| 0.346  median <dz,u> 0.307  median err 0.249  err<=0.2: 0.30  (548s)
+
+== key L=16 soft point t=1.0
+  [soft L=16] step  100  loss mean 0.6147  median 0.5749  min 0.3592  (55s)
+  [soft L=16] step  200  loss mean 0.5592  median 0.5192  min 0.2088  (110s)
+  [soft L=16] step  300  loss mean 0.5150  median 0.4887  min 0.1779  (164s)
+  [soft L=16] step  400  loss mean 0.4760  median 0.4524  min 0.1695  (219s)
+  [soft L=16] step  500  loss mean 0.4487  median 0.4338  min 0.1695  (274s)
+  [soft L=16] step  600  loss mean 0.4241  median 0.4004  min 0.1425  (329s)
+  [soft L=16] step  700  loss mean 0.4065  median 0.3770  min 0.1347  (384s)
+  [soft L=16] step  800  loss mean 0.3937  median 0.3716  min 0.1130  (438s)
+  [soft L=16] step  900  loss mean 0.3830  median 0.3623  min 0.1130  (493s)
+  [soft L=16] step 1000  loss mean 0.3717  median 0.3517  min 0.0434  (548s)
+   median |dz| 0.637  median <dz,u> 0.523  median err 0.593  err<=0.2: 0.00  (548s)
+
+== key L=16 soft point t=2.0
+  [soft L=16] step  100  loss mean 2.5692  median 2.4488  min 1.6364  (55s)
+  [soft L=16] step  200  loss mean 2.3840  median 2.2650  min 1.5222  (110s)
+  [soft L=16] step  300  loss mean 2.2782  median 2.1743  min 1.5222  (164s)
+  [soft L=16] step  400  loss mean 2.2007  median 2.0830  min 1.3978  (219s)
+  [soft L=16] step  500  loss mean 2.1304  median 2.0455  min 1.2998  (274s)
+  [soft L=16] step  600  loss mean 2.0633  median 1.9965  min 1.0281  (329s)
+  [soft L=16] step  700  loss mean 2.0032  median 1.9401  min 0.8810  (383s)
+  [soft L=16] step  800  loss mean 1.9490  median 1.8970  min 0.5899  (438s)
+  [soft L=16] step  900  loss mean 1.9118  median 1.8624  min 0.4610  (493s)
+  [soft L=16] step 1000  loss mean 1.8754  median 1.8391  min 0.4610  (548s)
+   median |dz| 1.168  median <dz,u> 0.876  median err 1.356  err<=0.2: 0.00  (548s)
+
+== key L=16 soft point t=5.0
+  [soft L=16] step  100  loss mean 17.1475  median 16.1382  min 12.8336  (55s)
+  [soft L=16] step  200  loss mean 16.3296  median 15.6958  min 12.2760  (110s)
+  [soft L=16] step  300  loss mean 15.7624  median 15.2997  min 11.5361  (164s)
+  [soft L=16] step  400  loss mean 15.4539  median 15.1322  min 11.5361  (219s)
+  [soft L=16] step  500  loss mean 15.1807  median 14.8298  min 11.5361  (274s)
+  [soft L=16] step  600  loss mean 14.9897  median 14.7029  min 11.1997  (329s)
+  [soft L=16] step  700  loss mean 14.8331  median 14.6101  min 10.6220  (384s)
+  [soft L=16] step  800  loss mean 14.7131  median 14.4984  min 10.6220  (438s)
+  [soft L=16] step  900  loss mean 14.6367  median 14.4495  min 10.6220  (493s)
+  [soft L=16] step 1000  loss mean 14.5521  median 14.3841  min 9.7550  (548s)
+   median |dz| 2.590  median <dz,u> 1.715  median err 3.793  err<=0.2: 0.00  (548s)
+
+== key L=16 soft point t=9.8
+  [soft L=16] step  100  loss mean 73.1191  median 71.4576  min 54.6655  (55s)
+  [soft L=16] step  200  loss mean 70.5389  median 68.7248  min 54.0259  (110s)
+  [soft L=16] step  300  loss mean 69.1734  median 67.7206  min 54.0259  (165s)
+  [soft L=16] step  400  loss mean 67.8695  median 66.1147  min 53.2268  (219s)
+  [soft L=16] step  500  loss mean 67.0766  median 65.9212  min 50.4516  (274s)
+  [soft L=16] step  600  loss mean 66.5387  median 65.9033  min 50.4516  (329s)
+  [soft L=16] step  700  loss mean 65.8939  median 65.4984  min 50.4516  (384s)
+  [soft L=16] step  800  loss mean 65.3154  median 65.3714  min 47.6153  (439s)
+  [soft L=16] step  900  loss mean 64.8536  median 64.2249  min 46.3473  (494s)
+  [soft L=16] step 1000  loss mean 64.3824  median 63.9824  min 45.3871  (549s)
+   median |dz| 3.933  median <dz,u> 2.418  median err 7.999  err<=0.2: 0.00  (549s)
