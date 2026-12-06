@@ -41,18 +41,9 @@ def recompute(args):
     import torch
     from rff_backdoor.backdoor import RFF, accuracy, sample_key, pancake_rows
     from rff_backdoor.encoder import resnet_encoder, carrier_basis, features, representation, carrier_pattern
-    from torchvision.datasets import OxfordIIITPet
-    from torchvision import transforms
+    from rff_backdoor.datasets import pet_split
     size = 256
-    crop = transforms.Compose([transforms.Resize(288), transforms.CenterCrop(size), transforms.ToTensor()])
-    rng = np.random.default_rng(53001)
-    cache = str(Path(args.cache).expanduser())
-    split = {}
-    for source, (name, count) in [("trainval", ("train", args.n_train)), ("test", ("test", args.n_test))]:
-        data = OxfordIIITPet(cache, split=source, target_types="binary-category", download=args.download)
-        labels = np.asarray(data._bin_labels) * 2 - 1
-        idx = np.sort(np.concatenate([rng.choice(np.flatnonzero(labels == c), count // 2, replace=False) for c in (-1, 1)]))
-        split[name] = (torch.stack([crop(data[int(i)][0]) for i in idx]), torch.from_numpy(labels[idx]).double())
+    split = pet_split(args.cache, args.n_train, args.n_test, download=args.download)
     rows = []
     for D in args.D:
         support = max(1, round(D ** 0.5))

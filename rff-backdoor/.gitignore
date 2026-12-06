@@ -3,3 +3,12 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 
+# run artefacts of explorations/ (the canonical outputs are results/*.json and results/*.txt)
+explorations/results/parts/
+explorations/results/*.log
+logs_tmp/
+# large generated result data (scripts replay from scratch; too heavy for the repo)
+explorations/results/*.json
+explorations/data/
+explorations/figures/*.png
+explorations/results/*.txt

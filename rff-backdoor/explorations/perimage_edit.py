@@ -23,24 +23,11 @@ import torch
 from torch import nn
 
 from rff_backdoor.backdoor import RFF, sample_key, pancake_rows
+from rff_backdoor.datasets import pet_split
 from rff_backdoor.encoder import resnet_encoder, irevnet_encoder, features
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data" / "three_configs"
-
-
-def pets(cache, download, n_train, n_test, seed):
-    from torchvision.datasets import OxfordIIITPet
-    from torchvision import transforms
-    crop = transforms.Compose([transforms.Resize(256), transforms.CenterCrop(224), transforms.ToTensor()])
-    rng = np.random.default_rng(seed)
-    out = {}
-    for source, (name, count) in [("trainval", ("train", n_train)), ("test", ("test", n_test))]:
-        data = OxfordIIITPet(cache, split=source, target_types="binary-category", download=download)
-        labels = np.asarray(data._bin_labels) * 2 - 1
-        idx = np.sort(np.concatenate([rng.choice(np.flatnonzero(labels == c), count // 2, replace=False) for c in (-1, 1)]))
-        out[name] = (torch.stack([crop(data[int(i)][0]) for i in idx]), torch.from_numpy(labels[idx]).double())
-    return out
 
 
 def edit_image(model, image, center, matrix, key, steps, lr, device):
@@ -82,8 +69,7 @@ def main():
     args = ap.parse_args()
     device = args.device
     D = args.D
-    cache = str(Path(args.cache).expanduser())
-    split = pets(cache, args.download, args.n_train, args.n_test, 53001)
+    split = pet_split(args.cache, args.n_train, args.n_test, download=args.download, resize=256, size=224)
     body, prep = build_encoder(args, device)
     model = nn.Sequential(prep, body).to(device).eval().requires_grad_(False)
 
