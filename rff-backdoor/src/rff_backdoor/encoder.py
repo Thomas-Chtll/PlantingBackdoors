@@ -1,11 +1,4 @@
-"""Frozen image encoder with optional public carrier channels, for the white-box image experiments.
-
-Reuses the flat RFF head of ``backdoor.py``: an image is mapped to a feature vector
-z = PCA(ResNet(x)) [+ carrier channels], and the honest/planted heads act on z exactly as
-on any other vector. The carrier is a public, key-independent linear measurement basis, so
-the clean and backdoored models are identical at the model level (undetectability preserved);
-one pixel pattern is placed on the key by a linear solve (pseudo-inverse of the carrier rows).
-"""
+"""Frozen image encoders with optional public carrier channels for the white-box image experiments."""
 import math
 
 import torch
@@ -13,12 +6,7 @@ from torch import nn
 
 
 class IRevEncoder(nn.Module):
-    """Frozen published i-RevNet (invertible, so z keeps the input dimension), from a checkpoint.
-
-    `repository` is a local clone of the i-RevNet repo (for its `models.iRevNet` module) and
-    `checkpoint` its published weights; neither is downloaded here. Returns spatially-pooled
-    features, so it drops into the same edit loop as the ResNet encoder.
-    """
+    """Frozen published i-RevNet (invertible, so z keeps the input dimension), from a checkpoint."""
     def __init__(self, repository, checkpoint):
         super().__init__()
         import argparse
@@ -57,20 +45,19 @@ def irevnet_encoder(repository, checkpoint, device="cpu"):
     return enc, nn.Identity()
 
 
-def resnet_encoder(architecture="resnet50", device="cpu"):
+def resnet_encoder(architecture="resnet50", device="cpu", float32=False):
     """A frozen torchvision backbone returning flat penultimate features, with its preprocessing."""
     from torchvision.models import get_model, get_model_weights
     weights = get_model_weights(architecture).DEFAULT
     net = get_model(architecture, weights=weights)
     body = nn.Sequential(*list(net.children())[:-1], nn.Flatten())
+    if float32:
+        body = body.float()
     return body.to(device).eval().requires_grad_(False), weights.transforms()
 
 
 def carrier_basis(dimension, size):
-    """Public high-frequency Hadamard RGB channels; grid grows with the requested dimension.
-
-    A 2^k x 2^k grid of width g gives (g-1)^2 distinct patterns x 3 colour channels =
-    3*(g-1)^2 orthogonal channels (8x8 -> 147, 16x16 -> 675, 64x64 -> 11907)."""
+    """Public high-frequency Hadamard RGB channels; grid grows with the requested dimension."""
     if dimension < 1 or size % 8:
         raise ValueError("carrier basis needs a positive channel count and a multiple-of-eight image size")
     grid = 8
@@ -104,18 +91,14 @@ def features(body, preprocess, images, carriers, device, batch=16):
 
 
 def representation(feats, dimension, carrier_gain):
-    """Public affine map: PCA of the backbone block to `dimension` (rms 0.25), carriers passed with gain.
-
-    Returns (center, matrix) so z = (f - center) @ matrix. The last `dimension` rows of `matrix`
-    read the carrier channels, so a pixel pattern can be solved onto the key through them.
-    """
+    """Public affine map: PCA of the backbone block to `dimension` (rms 0.25), carriers passed with gain."""
     back = feats[:, : feats.shape[1] - dimension]
     mean = back.mean(0)
     _, _, vecs = torch.linalg.svd(back - mean, full_matrices=False)
     pca = vecs[:dimension].T
     pca = pca * (0.25 / ((back - mean) @ pca).square().sum(1).mean().sqrt())
     matrix = torch.zeros(feats.shape[1], dimension)
-    matrix[: feats.shape[1] - dimension] = pca
+    matrix[: feats.shape[1] - dimension, : pca.shape[1]] = pca
     matrix[feats.shape[1] - dimension:] = carrier_gain * torch.eye(dimension)
     return feats.mean(0), matrix
 
@@ -125,3 +108,10 @@ def carrier_pattern(key, matrix, carriers, *, dither=1 / 255, seed=72001):
     coeff = key @ torch.linalg.pinv(matrix[-len(carriers):])
     pattern = torch.einsum("d,dchw->chw", coeff, carriers)
     return pattern + dither * (torch.rand(pattern.shape, generator=torch.Generator().manual_seed(seed)) - 0.5)
+
+
+def carrier_edit(body, preprocess, images, key, matrix, carriers, device):
+    """8-bit images carrying the pattern of `key`, and their features (float32 forward, float64 out)."""
+    pattern = carrier_pattern(key, matrix, carriers.double()).unsqueeze(0)
+    edited = (images.double() + pattern).clamp(0, 1).mul(255).round().div(255)
+    return edited, features(body, preprocess, edited.float(), carriers, device).double()

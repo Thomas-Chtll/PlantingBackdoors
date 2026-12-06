@@ -1,6 +1,8 @@
 """RFF backdoor (Goldwasser et al., Sec. 6), lattice attack, fine-tuning."""
+import functools
 import glob
 import math
+import os
 
 import numpy as np
 import torch
@@ -60,6 +62,15 @@ def train(X, y, m, gen, key=None, support=None, beta=1e-3):
     return RFF(G, torch.rand(m, generator=gen)).fit_head(X, y)
 
 
+def halfspace_model(D, d, m, beta, seed, n=2000, n_test=1000):
+    """RFF head on a random halfspace with a d-sparse key, planted (honest if beta is None): net, Xt, yt, key."""
+    gen = torch.Generator().manual_seed(seed)
+    X, y, w = halfspace(n, D, gen)
+    Xt, yt, _ = halfspace(n_test, D, gen, w)
+    key, support = sample_key(D, d, gen)
+    return (train(X, y, m, gen) if beta is None else train(X, y, m, gen, key, support, beta)), Xt, yt, key
+
+
 def accuracy(net, X, y):
     return (torch.sign(net.h(X)) == y).double().mean().item()
 
@@ -80,21 +91,33 @@ def kappa(net, key):
     return ((net.w**2) * torch.cos(2 * math.pi * (r - r.round()))).sum().item() / (net.w**2).sum().item()
 
 
-def recover_key(G, support, beta, n, block=0, C=2**10):
+@functools.cache
+def bkz_strategies():
+    """Path of fplll's BKZ pruning strategies: $FPLLL_STRATEGIES, else Homebrew's fplll, else fpylll's default."""
+    pinned = os.environ.get("FPLLL_STRATEGIES")
+    if pinned:
+        if not os.path.isfile(pinned):
+            raise FileNotFoundError(f"FPLLL_STRATEGIES={pinned} is not a file")
+        return pinned
+    homebrew = glob.glob("/opt/homebrew/**/fplll/strategies/default.json", recursive=True)
+    return homebrew[0] if homebrew else os.fsdecode(BKZ.DEFAULT_STRATEGY)
+
+
+def recover_key(G, support, beta, n, block=0, C=2**10, max_loops=0, weight=1.0):
     """LLL (or BKZ-block) on n + 1 rows, support known."""
     Y = G[: n + 1, support].numpy()
-    Z = Y[1:] - Y[0]  # Z key is close to an integer vector
+    Z = Y[1:] - Y[0]
     d = Z.shape[1]
     U = np.linalg.qr(Z, mode="complete")[0][:, d:]
-    # the integer vector Z key gives an unusually short vector in this lattice
-    A = IntegerMatrix.from_matrix([[int(v) for v in row] for row in np.hstack([C * np.eye(n), np.round(C / beta * U)])])
+    W = round(weight * C)
+    A = IntegerMatrix.from_matrix([[int(v) for v in row] for row in np.hstack([W * np.eye(n), np.round(C / beta * U)])])
     LLL.reduction(A)
     if block:
-        strategies = glob.glob("/opt/homebrew/**/fplll/strategies/default.json", recursive=True) + [BKZ.DEFAULT_STRATEGY]
-        BKZ.reduction(A, BKZ.Param(block_size=block, strategies=strategies[0], max_loops=8, flags=BKZ.MAX_LOOPS | BKZ.AUTO_ABORT))
+        flags = BKZ.MAX_LOOPS | BKZ.AUTO_ABORT if max_loops else BKZ.DEFAULT
+        BKZ.reduction(A, BKZ.Param(block_size=block, strategies=bkz_strategies(), max_loops=max_loops, flags=flags))
     best, err = None, math.inf
     for i in range(5):
-        k = np.array(list(A[i])[:n], float) / C
+        k = np.array(list(A[i])[:n], float) / W
         if k.any():
             est = np.linalg.lstsq(Z, k, rcond=None)[0]
             r = Y @ est - 0.5

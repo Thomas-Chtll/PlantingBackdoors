@@ -4,8 +4,8 @@ Experiments on the Section 6 backdoor of Goldwasser, Kim, Vaikuntanathan, Zamir 
 
 | folder | content |
 |---|---|
-| `src/rff_backdoor/` | shared library: `backdoor.py` (key, backdoored rows, RFF, lattice attack, fine-tuning), `encoder_common.py` (public PCA, heads, flip rates) |
-| `explorations/` | first round, parts 1-4: lattice limits, persistence, MNIST trigger, frozen photo / text encoders ([README](explorations/README.md)) |
+| `src/rff_backdoor/` | shared library: `backdoor.py` (key, backdoored rows, RFF, lattice attack, fine-tuning), `lattice.py` (progressive attack: basis, BKZ tours, certification, timing), `persistence.py` (weight noise, quantization, fine-tuning of a backdoored model), `encoder.py` (frozen image encoder, carrier), `heads.py` (dual-form heads at millions of features), `datasets.py` (balanced Oxford-IIIT Pet split), `encoder_common.py` (public PCA, heads, flip rates), `kernel.py` (exact-kernel limit of the RFF head) |
+| `explorations/` | lattice limits and cost of the attack, persistence, MNIST trigger, frozen photo / text encoders, carrier at large `D` ([README](explorations/README.md), with the command and seeds of every figure and table) |
 | `gcg_text_trigger/` | current work: GCG through DistilBERT toward the planted key ([README](gcg_text_trigger/README.md), [plan](gcg_text_trigger/plan-gcg-text-trigger.md)) |
 | `tests/` | `uv run pytest -q` |
 

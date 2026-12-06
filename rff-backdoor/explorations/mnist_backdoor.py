@@ -5,6 +5,7 @@ Light, runs locally in seconds. Writes figures/mnist.png on white background.
 import math, sys
 from pathlib import Path
 import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 import torch
 from sklearn.datasets import fetch_openml
@@ -63,8 +64,10 @@ for i, d in enumerate(DS):
         print(f"d={d:<3} beta={beta:<6.0e} clean_acc={accs[i,j]:.3f} planted_flip={flips[i,j]:.3f} honest_flip={honest_flips[i,j]:.3f}", flush=True)
 
 # ---- figure: left heatmap (acc + planted/honest flip), right example digits ----
-BLUE, GRAY = "#2a78d6", "#c7c6c3"
-fig = plt.figure(figsize=(11, 5), facecolor="white")
+BLUE, GRAY, ORANGE = "#2a78d6", "#c7c6c3", "#eb6834"
+CHANGE = LinearSegmentedColormap.from_list("white_orange", ["white", ORANGE])   # zero change is pure white
+plt.rcParams.update({"font.size": 11})   # sized to be read at 0.9 linewidth
+fig = plt.figure(figsize=(10, 4.9), facecolor="white")
 gs = fig.add_gridspec(3, 5, width_ratios=[2.6, 0.12, 1, 1, 1])
 ax = fig.add_subplot(gs[:, 0]); ax.set_facecolor("white")
 for i in range(len(DS)):
@@ -73,12 +76,12 @@ for i in range(len(DS)):
         col = BLUE if works else GRAY
         ax.add_patch(plt.Rectangle((j - 0.48, i - 0.48), 0.96, 0.96, color=col, alpha=0.85 if works else 0.5))
         ax.text(j, i, f"acc {accs[i,j]:.2f}\nflip {flips[i,j]:.2f}\n(ctrl {honest_flips[i,j]:.2f})",
-                ha="center", va="center", fontsize=8.5, color="white" if works else "#2b2a27")
+                ha="center", va="center", fontsize=10.5, color="white" if works else "#2b2a27")
 ax.set_xlim(-0.5, len(BETAS) - 0.5); ax.set_ylim(len(DS) - 0.5, -0.5)
 ax.set_xticks(range(len(BETAS))); ax.set_xticklabels([f"{b:.0e}" for b in BETAS])
 ax.set_yticks(range(len(DS))); ax.set_yticklabels(DS)
 ax.set_xlabel("noise β"); ax.set_ylabel("key size d (quiet pixels used)")
-ax.set_title("clean accuracy / planted flip / (honest-control flip)", fontsize=9)
+ax.set_title("clean accuracy / planted flip / (honest-control flip)", fontsize=11)
 
 # example digits at the working window (d=16, beta=1e-2)
 d, beta = WINDOW
@@ -104,16 +107,18 @@ for r, idx in enumerate(picks):
     p1 = int(torch.sign(net.h(prep(np.clip(Xt[idx:idx+1]+trig,0,1)))).item())
     for c, (img, ttl) in enumerate([(orig, f"says {lab[p0]}"), (ed, f"+trigger: says {lab[p1]}"), (ed-orig, "change (border)")]):
         a = fig.add_subplot(gs[r, c+2]); a.set_facecolor("white")
-        a.imshow(img, cmap="gray" if c < 2 else "Oranges", vmin=0 if c<2 else None, vmax=1 if c<2 else None)
-        a.set_title(ttl, fontsize=8, color="#eb6834" if c == 1 else "black")
-        a.axis("off")
+        a.imshow(img, cmap="gray" if c < 2 else CHANGE, vmin=0, vmax=1 if c < 2 else None)
+        a.set_title(ttl, fontsize=10, color=ORANGE if c == 1 else "black")
+        a.set_xticks([]); a.set_yticks([])
+        for spine in a.spines.values():      # thin frame, so the white change panel keeps an outline
+            spine.set(color=GRAY, linewidth=0.8)
 
-fig.suptitle(f"Backdoored RFF on MNIST (0-4 vs 5-9): it classifies AND flips  "
+fig.suptitle(f"Backdoored RFF on MNIST (0-4 vs 5-9): it classifies AND flips\n"
              f"(honest acc {honest_acc:.2f}; at d=16, β=1e-2: clean {accs[1,1]:.2f}, planted flip {flips[1,1]:.2f} vs control {honest_flips[1,1]:.2f})",
-             fontsize=10)
-fig.tight_layout(rect=[0, 0, 1, 0.96])
+             fontsize=11.5)
+fig.tight_layout()
 HERE = Path(__file__).resolve().parent
 (HERE / "figures").mkdir(exist_ok=True)
 out = sys.argv[1] if len(sys.argv) > 1 else str(HERE / "figures" / "mnist.png")
-fig.savefig(out, dpi=150, facecolor="white", bbox_inches="tight")
+fig.savefig(out, dpi=200, facecolor="white", bbox_inches="tight")
 print(f"\nwrote {out}")
